@@ -1,50 +1,37 @@
-# Financial Terminal
+# TickerFlow
 
-A real-time stock market dashboard built with Next.js 15, TypeScript, and Alpaca Markets API.
+A real-time stock dashboard: live prices streaming over WebSocket, candlestick charts, and a watchlist portfolio, built with Next.js 15 and the Alpaca Markets API.
 
-## Tech Stack
+<!-- Add a screenshot here -->
 
-- **Next.js 15** App Router with React Server Components
-- **TypeScript** — fully typed throughout
-- **TanStack Query v5** — server state + optimistic updates
-- **Zustand** — client state for live price stream
-- **TanStack Virtual** — virtualized ticker table
-- **Recharts** — candlestick chart
-- **Alpaca Markets API** — real-time WebSocket + historical data
-- **Tailwind CSS** — styling
+## Features
 
-## Setup
+- **Live prices** from Alpaca's market data WebSocket, written into a Zustand store
+- **Candlestick charts** of historical bars
+- **Ticker table** virtualized with TanStack Virtual, so long symbol lists stay smooth
+- **Portfolio panel** with optimistic add and remove: the UI updates instantly and rolls back if the API call fails
 
-1. Clone and install:
+## How it's built
+
+- **Server and client split:** the dashboard page fetches historical bars on the server in parallel (`Promise.all`) and passes them to client components as props.
+- **Streaming:** `PriceStream` renders nothing. It only opens the WebSocket connection and writes each price into the store.
+- **Caching:** historical bars are cached for 5 minutes, and live quotes are never cached.
+- **State:** TanStack Query for server data (portfolio), Zustand for the live price stream.
+
+Stack: Next.js 15 (App Router), TypeScript, TanStack Query v5, TanStack Virtual, Zustand, Recharts, Tailwind CSS.
+
+## Run it
+
 ```bash
 npm install
-```
-
-2. Copy environment variables:
-```bash
-cp .env.local.example .env.local
-```
-
-3. Add your [Alpaca Markets](https://alpaca.markets) API keys to `.env.local`
-
-4. Run development server:
-```bash
+cp .env.local.example .env.local   # add your Alpaca API keys
 npm run dev
 ```
 
-Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard)
+Then open http://localhost:3000/dashboard.
 
-## Architecture Highlights
+## Limits
 
-- **RSC boundary pattern**: Server fetches historical data via `Promise.all`, hydrates client components as props
-- **WebSocket stream**: `PriceStream` (renders nothing) boots the WS connection and writes to Zustand
-- **Optimistic UI**: Portfolio add/delete updates the UI instantly, rolls back on API error
-- **Virtualized list**: TickerTable handles large symbol lists with TanStack Virtual
-- **ISR + no-store**: Historical bars cached for 5min, live quotes always fresh
-
-## Production Upgrades
-
-- Replace in-memory portfolio with **Prisma + PostgreSQL** (Neon free tier)
-- Add auth with **NextAuth.js v5**
-- Add tests: **Vitest** + **React Testing Library** + **Playwright**
-- Proxy WebSocket through a server-side relay to protect API credentials
+- **Run this locally only.** The WebSocket connects from the browser, so the Alpaca key and secret are exposed to the client. A real deployment would relay the stream through the server.
+- The portfolio is kept in memory and resets on restart.
+- No tests yet.
